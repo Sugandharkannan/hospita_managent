@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Ward{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Delete Ward</h2>
+
+    <div class="alert alert-danger">
+        Are you sure you want to delete the ward "<strong>{{ ward.ward_name }}</strong>"?
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a href="{% url 'wards:ward_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

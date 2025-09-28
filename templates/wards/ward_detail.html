@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Ward Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Ward Details: {{ ward.ward_name }}</h2>
+
+    <div class="card shadow p-4 mb-3">
+        <p><strong>Ward Name:</strong> {{ ward.ward_name }}</p>
+        <p><strong>Type:</strong> {{ ward.ward_type }}</p>
+        <p><strong>Capacity:</strong> {{ ward.capacity }}</p>
+        <p><strong>Available Beds:</strong> {{ ward.available_beds }}</p>
+        <p><strong>Created By:</strong> {{ ward.created_by }}</p>
+        <p><strong>Created At:</strong> {{ ward.created_at|date:"Y-m-d H:i" }}</p>
+        {% if ward.updated_at %}
+        <p><strong>Last Updated:</strong> {{ ward.updated_at|date:"Y-m-d H:i" }}</p>
+        {% endif %}
+    </div>
+
+    <div class="mt-3">
+        <a href="{% url 'wards:ward_update' ward.pk %}" class="btn btn-warning">Edit</a>
+        <a href="{% url 'wards:ward_delete' ward.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'wards:ward_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+{% endblock %}

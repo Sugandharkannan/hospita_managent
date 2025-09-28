@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Details - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="fas fa-user-md me-2"></i>
+                Doctor Details
+            </h1>
+            <a href="{% url 'doctors:doctor_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Dr. {{ doctor.full_name }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Doctor ID:</strong> {{ doctor.doctor_id }}</p>
+                        <p><strong>Specialization:</strong> {{ doctor.get_specialization_display }}</p>
+                        <p><strong>License Number:</strong> {{ doctor.license_number }}</p>
+                        <p><strong>Experience:</strong> {{ doctor.experience_years }} years</p>
+                        <p><strong>Consultation Fee:</strong> ${{ doctor.consultation_fee }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Email:</strong> {{ doctor.email }}</p>
+                        <p><strong>Phone:</strong> {{ doctor.phone|default:"Not provided" }}</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge {% if doctor.is_available %}bg-success{% else %}bg-danger{% endif %}">
+                                {% if doctor.is_available %}Available{% else %}Not Available{% endif %}
+                            </span>
+                        </p>
+                        <p><strong>Created:</strong> {{ doctor.created_at|date:"M d, Y" }}</p>
+                        <p><strong>Last Updated:</strong> {{ doctor.updated_at|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+                
+                {% if doctor.bio %}
+                <div class="mt-3">
+                    <h6>Biography</h6>
+                    <p class="text-muted">{{ doctor.bio }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'doctors:doctor_edit' doctor.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i>Edit Doctor
+                    </a>
+                    <a href="{% url 'doctors:doctor_delete' doctor.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Delete Doctor
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        {% if doctor.appointments.exists %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">Recent Appointments</h6>
+            </div>
+            <div class="card-body">
+                {% for appointment in doctor.appointments.all|slice:":5" %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <small class="text-muted">{{ appointment.appointment_date }}</small><br>
+                        <small>{{ appointment.patient.full_name }}</small>
+                    </div>
+                    <span class="badge 
+                        {% if appointment.status == 'scheduled' %} bg-info
+                        {% elif appointment.status == 'completed' %} bg-success
+                        {% elif appointment.status == 'cancelled' %} bg-danger
+                        {% else %} bg-warning {% endif %}">
+                        {{ appointment.get_status_display }}
+                    </span>
+                </div>
+                {% endfor %}
+                {% if doctor.appointments.count > 5 %}
+                <small class="text-muted">... and {{ doctor.appointments.count|add:"-5" }} more</small>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
